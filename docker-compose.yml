@@ -1,0 +1,51 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Inside a container, "localhost" is the container itself. This reaches Ollama on your machine.
+      OLLAMA_BASE_URL: ${DOCKER_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      # Trust the client address that the web container's proxy passes on.
+      FORWARDED_ALLOW_IPS: "*"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Bound to this machine only: the app has no login.
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - appdata:/app/storage
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  # Optional PySpark ETL job:
+  #   docker compose --profile spark run --rm spark-etl data/samples/ecommerce_orders.csv
+  spark-etl:
+    profiles: ["spark"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.spark
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - appdata:/app/storage
+      # Put your own CSV files in data/ to process them.
+      - ./data:/app/data:ro
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  appdata:

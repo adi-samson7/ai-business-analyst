@@ -1,0 +1,64 @@
+# Secrets and keys. Only the example file, with empty keys, is uploaded.
+.env
+.env.*
+*.env
+!.env.example
+*.pem
+*.key
+
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node and frontend build
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# Runtime data: uploaded files, DuckDB, SQLite and Spark output
+storage/
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+spark-warehouse/
+metastore_db/
+
+# Your own data and documents. The synthetic sample datasets are uploaded.
+data/*
+!data/samples/
+/*.csv
+/*.tsv
+/*.xlsx
+*.pdf
+
+# Evaluation output and logs
+eval/results/
+*.log
+
+# Local tool settings
+.claude/
+.vercel/
+.vscode/
+.idea/
+
+# OS and temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+~$*
+*.zip

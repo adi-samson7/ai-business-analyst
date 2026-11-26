@@ -1,0 +1,13 @@
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+python-multipart==0.0.34
+pydantic-settings==2.16.3
+pandas==3.1.1
+pyarrow>=21,<27
+openpyxl==3.1.5
+# openpyxl uses it automatically to reject malicious XML in uploads
+defusedxml==0.7.1
+duckdb==2.0.1
+httpx==0.28.1
+SQLAlchemy==2.1.9
+psycopg[binary]==3.3.9

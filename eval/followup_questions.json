@@ -1,0 +1,68 @@
+[
+  {
+    "id": "F01",
+    "dataset": "ecommerce_orders",
+    "history": [
+      ["Show total revenue for each month in date order", "SELECT CAST(date_trunc('month', order_date) AS DATE) AS month, round(sum(revenue), 2) AS total_revenue FROM ecommerce_orders GROUP BY month ORDER BY month"],
+      ["Show total revenue by region, highest first", "SELECT region, round(sum(revenue), 2) AS total_revenue FROM ecommerce_orders GROUP BY region ORDER BY total_revenue DESC"]
+    ],
+    "question": "Now only for delivered orders",
+    "sql": "SELECT region, round(sum(revenue), 2) FROM ecommerce_orders WHERE order_status = 'Delivered' GROUP BY region"
+  },
+  {
+    "id": "F02",
+    "dataset": "telecom_churn",
+    "history": [
+      ["How many customers use each type of internet service?", "SELECT internet_service, count(*) AS customers FROM telecom_churn GROUP BY internet_service"]
+    ],
+    "question": "Only senior citizens",
+    "sql": "SELECT internet_service, count(*) FROM telecom_churn WHERE senior_citizen = 1 GROUP BY internet_service"
+  },
+  {
+    "id": "F03",
+    "dataset": "telecom_churn",
+    "history": [
+      ["What is the churn rate percentage for each contract type?", "SELECT contract, round(100.0 * count(*) FILTER (WHERE churn) / count(*), 2) AS churn_rate_pct FROM telecom_churn GROUP BY contract"]
+    ],
+    "question": "And by gender instead?",
+    "sql": "SELECT gender, round(100.0 * count(*) FILTER (WHERE churn) / count(*), 2) FROM telecom_churn GROUP BY gender"
+  },
+  {
+    "id": "F04",
+    "dataset": "ecommerce_orders",
+    "history": [
+      ["What are the top 5 products by total quantity sold?", "SELECT product, sum(quantity) AS total_quantity FROM ecommerce_orders GROUP BY product ORDER BY total_quantity DESC LIMIT 5"]
+    ],
+    "question": "Make it the top 3",
+    "ordered": true,
+    "sql": "SELECT product, sum(quantity) AS q FROM ecommerce_orders GROUP BY product ORDER BY q DESC LIMIT 3"
+  },
+  {
+    "id": "F05",
+    "dataset": "ecommerce_orders",
+    "history": [
+      ["How many orders were placed with each payment method?", "SELECT payment_method, count(*) AS orders FROM ecommerce_orders GROUP BY payment_method"]
+    ],
+    "question": "Just for the West region",
+    "sql": "SELECT payment_method, count(*) FROM ecommerce_orders WHERE region = 'West' GROUP BY payment_method"
+  },
+  {
+    "id": "F06",
+    "dataset": "telecom_churn",
+    "history": [
+      ["How many customers are there?", "SELECT count(*) AS customers FROM telecom_churn"],
+      ["Show the average monthly charge by contract type", "SELECT contract, round(avg(monthly_charges), 2) AS avg_monthly_charge FROM telecom_churn GROUP BY contract"]
+    ],
+    "question": "What about total charges?",
+    "sql": "SELECT contract, round(avg(total_charges), 2) FROM telecom_churn GROUP BY contract"
+  },
+  {
+    "id": "F07",
+    "dataset": "ecommerce_orders",
+    "history": [
+      ["Show total revenue by category", "SELECT category, round(sum(revenue), 2) AS total_revenue FROM ecommerce_orders GROUP BY category"]
+    ],
+    "question": "How many unique customers have placed an order?",
+    "sql": "SELECT count(DISTINCT customer_id) FROM ecommerce_orders"
+  }
+]

@@ -1,0 +1,32 @@
+# Render blueprint for the backend (free plan). The frontend goes to Vercel.
+services:
+  - type: web
+    name: ai-business-analyst-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # Your Vercel URL, e.g. https://your-app.vercel.app (no trailing slash)
+      - key: CORS_ORIGINS
+        sync: false
+      # Optional Neon or Supabase URL; without it, history is lost when the service restarts.
+      - key: DATABASE_URL
+        sync: false
+      - key: LLM_PROVIDERS
+        value: gemini,groq
+      # Requests arrive through Render's proxy; this lets the rate limiter see client addresses.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      # Sized for a 512 MB instance.
+      - key: MAX_UPLOAD_MB
+        value: "25"
+      - key: DUCKDB_MEMORY_LIMIT
+        value: 200MB
+      - key: DUCKDB_THREADS
+        value: "1"

@@ -1,0 +1,14 @@
+[
+  {"id": "H01", "dataset": "holdout_employees", "question": "How many employees work in each department?", "sql": "SELECT department, COUNT(*) FROM holdout_employees GROUP BY department"},
+  {"id": "H02", "dataset": "holdout_employees", "question": "What is the average salary in Engineering?", "sql": "SELECT ROUND(AVG(salary), 2) FROM holdout_employees WHERE department = 'Engineering'"},
+  {"id": "H03", "dataset": "holdout_employees", "question": "Which city has the most employees?", "sql": "SELECT city FROM holdout_employees GROUP BY city ORDER BY COUNT(*) DESC LIMIT 1"},
+  {"id": "H04", "dataset": "holdout_employees", "question": "What percentage of employees work remotely?", "sql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE remote) / COUNT(*), 2) FROM holdout_employees"},
+  {"id": "H05", "dataset": "holdout_employees", "question": "List the 3 highest paid employees with their salaries.", "ordered": true, "sql": "SELECT emp_id, salary FROM holdout_employees ORDER BY salary DESC LIMIT 3"},
+  {"id": "H06", "dataset": "holdout_employees", "question": "How many people were hired in 2023?", "sql": "SELECT COUNT(*) FROM holdout_employees WHERE year(hire_date) = 2023"},
+  {"id": "H07", "dataset": "holdout_employees", "question": "What percentage of employees left the company in each department?", "sql": "SELECT department, ROUND(100.0 * COUNT(*) FILTER (WHERE left_company) / COUNT(*), 2) FROM holdout_employees GROUP BY department"},
+  {"id": "H08", "dataset": "holdout_employees", "question": "What is the median salary?", "sql": "SELECT median(salary) FROM holdout_employees"},
+  {"id": "H09", "dataset": "holdout_employees", "question": "How many remote employees in Pune have a performance score of 4 or higher?", "sql": "SELECT COUNT(*) FROM holdout_employees WHERE remote AND city = 'Pune' AND performance_score >= 4"},
+  {"id": "H10", "dataset": "holdout_employees", "question": "Which department has the highest average performance score?", "sql": "SELECT department FROM holdout_employees GROUP BY department ORDER BY AVG(performance_score) DESC LIMIT 1"},
+  {"id": "H11", "dataset": "holdout_employees", "question": "What is the difference between the highest and the lowest salary?", "sql": "SELECT MAX(salary) - MIN(salary) FROM holdout_employees"},
+  {"id": "H12", "dataset": "holdout_employees", "question": "Show the number of hires in each year, oldest year first.", "ordered": true, "sql": "SELECT year(hire_date) AS y, COUNT(*) FROM holdout_employees GROUP BY y ORDER BY y"}
+]

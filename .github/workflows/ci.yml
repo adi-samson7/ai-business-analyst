@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: aiba
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d aiba" --health-interval 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r backend/requirements-dev.txt
+      - name: Unit and integration tests (SQLite app database)
+        run: pytest backend/tests -q
+      - name: The same tests with a Postgres app database
+        run: pytest backend/tests -q
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://postgres:ci-only@localhost:5432/aiba
+      - name: Expected evaluation answers are up to date
+        run: python eval/build_expected.py --check
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v7
+      - name: The stack starts and the web app reaches the API
+        run: |
+          docker compose up -d --build --wait
+          curl --fail http://127.0.0.1:8080/api/health
+          curl --fail -X POST http://127.0.0.1:8080/api/samples/telecom_churn > /dev/null
+      - name: PySpark job matches the pandas job
+        run: >
+          docker compose --profile spark run --rm --build --entrypoint python spark-etl
+          -m pytest backend/tests/test_spark.py -q -p no:cacheprovider
+
+  accuracy:
+    # Uses real model quota, so it skips pull requests.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    needs: backend
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r backend/requirements.txt
+      - name: 30-question accuracy test (target 85%)
+        run: |
+          if [ -z "$GEMINI_API_KEY$GROQ_API_KEY" ]; then
+            echo "::warning::Accuracy test skipped. Add GEMINI_API_KEY or GROQ_API_KEY as a repository secret."
+            exit 0
+          fi
+          python eval/run_eval.py --providers gemini,groq --delay 5 --full --min-accuracy 85

@@ -1,0 +1,27 @@
+# PySpark ETL job (needs Java, so it is kept out of the API image).
+FROM python:3.11-slim
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends openjdk-21-jre-headless procps \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app/backend
+
+WORKDIR /app
+
+COPY backend/requirements.txt backend/requirements-dev.txt backend/requirements-spark.txt backend/
+RUN pip install -r backend/requirements-spark.txt
+
+COPY backend/app backend/app
+COPY backend/tests backend/tests
+COPY scripts scripts
+COPY data/samples data/samples
+
+# Same user id as the API image, so both can write the shared storage volume.
+RUN useradd --create-home --uid 1000 appuser && mkdir -p storage && chown appuser storage
+USER appuser
+
+ENTRYPOINT ["python", "-m", "app.ingestion.spark_job"]
